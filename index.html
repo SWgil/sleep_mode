@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>수면모드</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home" class="screen">
+    <button id="settings-btn" class="icon-btn" aria-label="설정">⚙</button>
+    <div class="center">
+      <button id="start" class="big-btn" disabled>수면모드 시작</button>
+      <p id="empty-hint" class="hint">설정에서 영상을 등록하세요</p>
+      <p id="message" class="hint" hidden></p>
+    </div>
+  </main>
+
+  <section id="settings" class="screen" hidden>
+    <header class="bar">
+      <h1>설정</h1>
+      <button id="settings-close" class="text-btn">닫기</button>
+    </header>
+    <label class="field">유튜브 링크 추가
+      <span class="row">
+        <input id="url-input" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off">
+        <button id="add-btn" class="text-btn">추가</button>
+      </span>
+    </label>
+    <p id="add-error" class="error" aria-live="polite"></p>
+    <ul id="video-list"></ul>
+    <label class="field">재생 시간(분)
+      <input id="minutes-input" type="number" min="1" max="180" step="1" inputmode="numeric">
+    </label>
+  </section>
+
+  <section id="session" class="screen" hidden>
+    <div class="player-wrap"><div id="player"></div></div>
+    <p id="remaining">00:00</p>
+    <button id="stop" class="text-btn">중지</button>
+  </section>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
