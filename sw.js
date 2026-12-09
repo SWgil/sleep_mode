@@ -2,7 +2,7 @@
 const CACHE = 'sleepmode-v1';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'src/app.js', 'src/storage.js', 'src/youtube.js', 'src/playlist.js', 'src/timer.js', 'src/session.js',
+  'src/app.js', 'src/storage.js', 'src/youtube.js', 'src/playlist.js', 'src/timer.js', 'src/session.js', 'src/wakelock.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

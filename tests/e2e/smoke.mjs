@@ -90,6 +90,23 @@ step('session: unplayable video ends with message', async page => {
   assert.equal((await page.textContent('#message')).trim(), '재생 가능한 영상이 없어요');
 });
 
+step('session: YouTube API load failure ends with message, then retries', async (page, { BASE, YT_STUB }) => {
+  const ctx = page.context();
+  await ctx.unroute('https://www.youtube.com/iframe_api');
+  await ctx.route('https://www.youtube.com/iframe_api', r => r.abort());
+  await page.goto(BASE + '?offline');
+  await page.click('#start');
+  await page.waitForSelector('#home:not([hidden])');
+  assert.equal((await page.textContent('#message')).trim(), '영상을 불러올 수 없어요. 인터넷 연결을 확인하세요');
+  await ctx.unroute('https://www.youtube.com/iframe_api');
+  await ctx.route('https://www.youtube.com/iframe_api', r => r.fulfill({ contentType: 'text/javascript', body: YT_STUB }));
+  await page.click('#start');
+  await page.waitForSelector('#session:not([hidden])');
+  await page.waitForFunction(() => window.__yt && window.__yt.loaded.length === 1);
+  await page.click('#stop');
+  await page.waitForSelector('#home:not([hidden])');
+});
+
 step('pwa: manifest loads and service worker is ready', async (page, { BASE }) => {
   const href = await page.getAttribute('link[rel=manifest]', 'href');
   assert.ok(href, 'manifest link missing');
@@ -114,7 +131,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(BASE);
   for (const [name, fn] of steps) {
-    try { await fn(page, { BASE, VID }); console.log(`ok - ${name}`); }
+    try { await fn(page, { BASE, VID, YT_STUB }); console.log(`ok - ${name}`); }
     catch (e) { failed++; console.log(`not ok - ${name}\n  ${e.message.split('\n')[0]}`); }
   }
   if (errors.length) { failed++; console.log('not ok - page errors: ' + errors.join(' | ')); }

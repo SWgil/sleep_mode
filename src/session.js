@@ -7,8 +7,8 @@ const intervalScheduler = {
 
 /**
  * One sleep session: plays random videos until durationMs passes, fading out at the end.
- * player: { load(id), setVolume(n), stop() }; wakeLock: { acquire(), release() } (both may reject).
- * onEnd(reason): "timeout" | "stopped" | "no-playable".
+ * player: { load(id), setVolume(n), stop(), resume() }; wakeLock: { acquire(), release() } (both may reject).
+ * onEnd(reason): "timeout" | "stopped" | "no-playable" | any reason passed to stop().
  */
 export function createSession({
   ids, durationMs, player, wakeLock, onTick = () => {}, onEnd = () => {},
@@ -66,7 +66,11 @@ export function createSession({
       if (failed.size >= ids.length) finish('no-playable');
       else playNext();
     },
-    reacquireWakeLock() { if (active) quiet(wakeLock.acquire()); },
+    handleVisible() {
+      if (!active) return;
+      quiet(wakeLock.acquire());
+      player.resume();
+    },
     get active() { return active; },
   };
 }

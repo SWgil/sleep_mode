@@ -14,7 +14,7 @@ function setup({ ids = ['a', 'b'], durationMs = MIN30 } = {}) {
     durationMs,
     rng: () => 0,
     now: () => t,
-    player: { load: id => log.loaded.push(id), setVolume: v => log.volume.push(v), stop: () => log.stopped++ },
+    player: { load: id => log.loaded.push(id), setVolume: v => log.volume.push(v), stop: () => log.stopped++, resume: () => log.resume && log.resume() },
     wakeLock: { acquire: async () => { log.acquired++; }, release: async () => { log.released++; } },
     scheduler: { every: (ms, fn) => { tickFn = fn; return () => { cancelled = true; }; } },
     onTick: ms => log.ticks.push(ms),
@@ -120,4 +120,18 @@ test('after failures, only untried videos are picked before giving up', () => {
   s.session.handleError();
   assert.deepEqual(s.log.ends, []);
   assert.equal(s.log.loaded.at(-1), 'c');
+});
+
+test('becoming visible resumes playback and re-acquires the wake lock while active', () => {
+  const s = setup();
+  let resumed = 0;
+  s.session.start();
+  s.log.resume = () => resumed++;
+  s.session.handleVisible();
+  assert.equal(resumed, 1);
+  assert.equal(s.log.acquired, 2);
+  s.session.stop();
+  s.session.handleVisible();
+  assert.equal(resumed, 1);
+  assert.equal(s.log.acquired, 2);
 });
