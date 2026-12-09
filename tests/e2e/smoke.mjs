@@ -66,6 +66,30 @@ step('settings: add, reject, persist, remove', async page => {
   assert.equal(await page.locator('#start').isDisabled(), true);
 });
 
+step('session: start shows timer and plays, stop returns home', async page => {
+  await page.click('#settings-btn');
+  await page.fill('#url-input', VID);
+  await page.click('#add-btn');
+  await page.click('#settings-close');
+  await page.click('#start');
+  await page.waitForSelector('#session:not([hidden])');
+  assert.equal(await page.isVisible('#home'), false);
+  assert.match((await page.textContent('#remaining')).trim(), /^\d\d:\d\d$/);
+  await page.waitForFunction(() => window.__yt && window.__yt.loaded.length === 1);
+  assert.deepEqual(await page.evaluate(() => window.__yt.loaded), ['dQw4w9WgXcQ']);
+  await page.click('#stop');
+  await page.waitForSelector('#home:not([hidden])');
+  assert.equal(await page.evaluate(() => window.__yt.stopped), 1);
+});
+
+step('session: unplayable video ends with message', async page => {
+  await page.click('#start');
+  await page.waitForFunction(() => window.__yt.loaded.length === 2);
+  await page.evaluate(() => window.__yt.player.opts.events.onError({ data: 150 }));
+  await page.waitForSelector('#home:not([hidden])');
+  assert.equal((await page.textContent('#message')).trim(), '재생 가능한 영상이 없어요');
+});
+
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
 let failed = 0;
 try {
