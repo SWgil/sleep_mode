@@ -90,6 +90,17 @@ step('session: unplayable video ends with message', async page => {
   assert.equal((await page.textContent('#message')).trim(), '재생 가능한 영상이 없어요');
 });
 
+step('pwa: manifest loads and service worker is ready', async (page, { BASE }) => {
+  const href = await page.getAttribute('link[rel=manifest]', 'href');
+  assert.ok(href, 'manifest link missing');
+  const res = await fetch(new URL(href, BASE));
+  assert.equal(res.status, 200);
+  const manifest = await res.json();
+  assert.equal(manifest.display, 'standalone');
+  for (const icon of manifest.icons) assert.equal((await fetch(new URL(icon.src, new URL(href, BASE)))).status, 200);
+  assert.equal(await page.evaluate(() => navigator.serviceWorker.ready.then(() => true)), true);
+});
+
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
 let failed = 0;
 try {

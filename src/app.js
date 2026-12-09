@@ -139,6 +139,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && session) session.reacquireWakeLock();
 });
 
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 loadYouTubeApi();
 render();
 show('home');
